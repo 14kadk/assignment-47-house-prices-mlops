@@ -2,43 +2,58 @@
 
 An end-to-end MLOps project that builds, evaluates, registers, deploys, and monitors a house price prediction model using the Kaggle **House Prices: Advanced Regression Techniques** dataset.
 
-The project demonstrates a production-oriented machine learning lifecycle, including data validation, experiment tracking, model quality gates, model versioning, rollback, API deployment, monitoring, and data drift analysis.
+This project demonstrates a production-oriented machine learning lifecycle, including data validation, preprocessing, experiment tracking, model quality gates, model versioning, model promotion and rollback, API deployment, infrastructure monitoring, and data drift analysis.
 
-## Project Overview
+## 1. Project Overview
 
-The platform covers the following workflow:
+The goal of this project is to develop a reproducible machine learning pipeline and deploy the selected model through a monitoring-enabled API service.
 
-1. Validate and preprocess tabular data.
-2. Train and evaluate multiple machine learning models.
-3. Track experiments and metrics with MLflow.
-4. Apply quality gates before model registration.
-5. Register and manage model versions using MLflow Model Registry.
-6. Serve predictions through a FastAPI application.
-7. Deploy the application and monitoring stack with Docker Compose.
-8. Monitor API performance and prediction activity.
-9. Generate statistical data drift reports.
+The project covers the following stages:
 
-## Tech Stack
+1. Data validation and preprocessing.
+2. Model training and evaluation.
+3. Experiment tracking using MLflow.
+4. Model quality gate enforcement.
+5. Model registration and version management.
+6. Champion model promotion and rollback.
+7. Prediction API development using FastAPI.
+8. Containerized deployment using Docker Compose.
+9. API and infrastructure monitoring using Prometheus and Grafana.
+10. Data drift analysis using PSI and statistical hypothesis testing.
 
-| Category | Technology |
+## 2. Tech Stack
+
+| Category | Technologies |
 |---|---|
-| Language | Python 3.11 |
-| Data processing | Pandas, NumPy |
-| Machine learning | Scikit-learn |
-| Experiment tracking | MLflow |
-| API | FastAPI |
-| API server | Uvicorn |
+| Programming Language | Python 3.11 |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Experiment Tracking | MLflow |
+| Model Serialization | skops |
+| API | FastAPI, Uvicorn |
 | Containerization | Docker, Docker Compose |
-| Metrics | Prometheus |
+| Metrics Collection | Prometheus |
 | Visualization | Grafana |
-| Container monitoring | cAdvisor |
-| Statistical analysis | SciPy |
+| Infrastructure Monitoring | cAdvisor |
+| Statistical Analysis | SciPy |
+| Version Control | Git, GitHub |
 
-## Dataset
+## 3. Dataset
 
-**Kaggle:** [House Prices - Advanced Regression Techniques](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data)
+This project uses the Kaggle **House Prices: Advanced Regression Techniques** dataset.
 
-Download the competition dataset and place the following files in the `data/` directory:
+Dataset source:
+
+https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data
+
+The dataset contains information about residential properties and their corresponding sale prices.
+
+### Dataset files
+
+- `train.csv`: Training dataset containing property features and the target variable `SalePrice`.
+- `test.csv`: Competition test dataset without the target variable.
+
+Place both files in the `data/` directory:
 
 ```text
 data/
@@ -46,32 +61,71 @@ data/
 └── test.csv
 ```
 
-The training dataset contains the target column `SalePrice`. The competition test dataset does not contain target labels.
+The dataset is excluded from Git to avoid committing large source data files.
 
-Dataset files are stored locally and excluded from version control.
+### Initial dataset characteristics
 
-## Project Structure
+| Dataset | Rows | Columns |
+|---|---:|---:|
+| Training | 1,460 | 81 |
+| Test | 1,459 | 80 |
+
+The target variable is `SalePrice`.
+
+## 4. Project Structure
 
 ```text
 assignment-47-house-prices-mlops/
+│
 ├── app/
 │   └── main.py
+│
 ├── deployment/
 │   ├── mlflow.docker.db
 │   └── mlruns/
-│       └── 1/models/
-│           ├── <v1-model-id>/artifacts/
-│           ├── <v2-model-id>/artifacts/
-│           └── <v3-model-id>/artifacts/
+│       └── 1/
+│           └── models/
+│               ├── <model-v1>/
+│               ├── <model-v2>/
+│               └── <model-v3>/
+│
+├── data/
+│   ├── train.csv
+│   └── test.csv
+│
+├── logs/
+│
 ├── monitoring/
 │   ├── prometheus.yml
 │   └── grafana/
 │       ├── dashboards/
+│       │   └── house-price-dashboard.json
 │       └── provisioning/
+│
 ├── reports/
+│   ├── drift_report.csv
+│   ├── drift_summary.json
+│   ├── hgb_tuning_comparison.csv
+│   ├── mlflow_model_comparison.csv
+│   └── validation_predictions.csv
+│
 ├── scripts/
+│   ├── drift_report.py
+│   ├── smoke_test.py
+│   └── ...
+│
 ├── src/
+│   ├── config.py
+│   ├── data.py
+│   ├── preprocessing.py
+│   ├── train.py
+│   ├── train_mlflow.py
+│   ├── prepare_data.py
+│   ├── manage_model.py
+│   └── ...
+│
 ├── tests/
+│
 ├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
@@ -81,357 +135,435 @@ assignment-47-house-prices-mlops/
 └── README.md
 ```
 
-Additional generated files, local databases, and runtime artifacts may be present but are excluded from version control where appropriate.
+The `deployment/` directory contains the MLflow database and model artifacts required by the Docker deployment.
 
-## Environment Setup
+The `reports/` directory contains model evaluation, tuning, prediction, and drift analysis results.
 
-### 1. Clone the repository
+## 5. Environment Setup
+
+### Clone the repository
 
 ```bash
 git clone https://github.com/14kadk/assignment-47-house-prices-mlops.git
+
 cd assignment-47-house-prices-mlops
 ```
 
-### 2. Create a virtual environment
+### Create a virtual environment
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
 ```
 
-Linux/macOS:
+**Linux / macOS**
 
 ```bash
 python3 -m venv .venv
+
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-### 4. Prepare the dataset
+### Prepare the dataset
 
-Download `train.csv` and `test.csv` from Kaggle and place them in `data/`.
+Download the Kaggle dataset and place `train.csv` and `test.csv` inside the `data/` directory.
 
-## Model Training
+## 6. Data Validation and Preprocessing
 
-Run the MLflow training pipeline:
+The data pipeline performs validation before model training.
+
+Validation includes:
+
+- Rejecting empty datasets.
+- Checking required columns.
+- Checking missing target values.
+- Rejecting non-positive target values.
+- Checking missing and duplicated identifiers.
+- Ensuring that usable features are available.
+
+The preprocessing pipeline handles numerical and categorical features, including missing-value imputation and feature transformation.
+
+Structural missing values are handled according to their meaning in the dataset rather than being treated as ordinary missing observations.
+
+The preprocessing workflow also ensures that the validation dataset is transformed consistently with the training dataset.
+
+A fixed random seed is used to improve reproducibility.
+
+### Run the training pipeline
 
 ```bash
 python src/train_mlflow.py
 ```
 
-The pipeline performs data validation, preprocessing, model training, evaluation, and quality-gate checks.
+## 7. Model Training and Evaluation
 
-### Data validation
+Multiple regression models and configurations were evaluated.
 
-The pipeline checks, among other things:
+The project uses **HistGradientBoostingRegressor** with target transformation as the final selected approach.
 
-- Dataset is not empty.
-- Required columns are available.
-- IDs are not missing or duplicated.
-- Target values are not missing.
-- Target values are positive.
-- At least one feature column is available.
+The target transformation uses a logarithmic transformation to help the model handle the distribution of house sale prices.
 
-A fixed random seed is used to support reproducibility.
+### Model quality gate
 
-### Model quality gates
+A model must satisfy all of the following conditions before it can be promoted:
 
-A model must satisfy all configured validation thresholds before it can be registered.
-
-| Metric | Acceptance threshold |
+| Metric | Acceptance Criteria |
 |---|---:|
-| MAE | ≤ 17,000 |
-| RMSE | ≤ 30,000 |
-| R² | ≥ 0.89 |
+| MAE | <= 17,000 |
+| RMSE | <= 30,000 |
+| R² | >= 0.89 |
 
-Models that fail the quality gate are not promoted to the model registry.
+Models that fail the quality gate are not eligible for registration as production candidates.
 
-### Champion model
+### Selected model comparison
 
-The best validated model is managed through MLflow Model Registry under:
+| Model Version | MAE | RMSE | R² | Gate |
+|---|---:|---:|---:|---|
+| v1 | 15,645.26 | 28,197.08 | 0.8963 | Passed |
+| v3 | 15,301.49 | 26,254.11 | 0.9101 | Passed |
 
-- Registered model: `HousePricePredictor`
-- Model alias: `champion`
+The v3 model achieved the best recorded validation performance among the selected versions.
 
-The deployment loads the model through the registry alias:
+Additional tuning and comparison results are available in:
+
+- `reports/hgb_tuning_comparison.csv`
+- `reports/mlflow_model_comparison.csv`
+- `reports/validation_predictions.csv`
+
+**Evaluation note:** These metrics are based on the project's validation split. They do not represent evaluation against the competition's hidden Kaggle test labels.
+
+## 8. MLflow Experiment Tracking and Model Registry
+
+MLflow is used to track model experiments, parameters, metrics, and artifacts.
+
+### Experiment
+
+```text
+House Prices Prediction
+```
+
+### Registered model
+
+```text
+HousePricePredictor
+```
+
+The model registry maintains model versions and supports champion alias management.
+
+### Model URI
+
+The API loads the model using the MLflow champion alias:
 
 ```text
 models:/HousePricePredictor@champion
 ```
 
-### Model comparison
+This allows the deployed application to load the currently designated champion model without hardcoding a specific model version.
 
-The current best model is **HistGradientBoosting with log-transformed target values**.
+### Model promotion and rollback
 
-| Model version | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| v1 | 15,645.26 | 28,197.08 | 0.8963 |
-| v3 | 15,301.49 | 26,254.11 | 0.9101 |
+The project demonstrates model version management, including:
 
-Version 3 improved upon version 1 across all three validation metrics.
+- Registering qualified models.
+- Promoting a model version to the `champion` alias.
+- Switching the alias to a previous version.
+- Restoring the preferred champion version.
 
-These results are from the project's validation split, not from the Kaggle competition test dataset.
+The final deployment bundle uses **HousePricePredictor v3** as its champion.
 
-### Model Versioning and Rollback
+The deployment MLflow database and model artifacts are stored under `deployment/` and mounted into the API container.
 
-The project uses MLflow Model Registry aliases to manage model versions.
+The deployment bundle is mounted read-only to protect the packaged model registry state.
 
-The `champion` alias identifies the model version loaded by the API.
+To change the champion model, update the alias in a writable MLflow environment, regenerate the deployment bundle, and restart the API using the updated bundle.
 
-For a writable MLflow tracking database, the alias can be updated using the MLflow client:
+## 9. API Development
 
-```python
-from mlflow import MlflowClient
+The prediction service is implemented using FastAPI.
 
-client = MlflowClient()
+### Available endpoints
 
-client.set_registered_model_alias(
-    name="HousePricePredictor",
-    alias="champion",
-    version="1",
-)
-```
+| Endpoint | Method | Description |
+|---|---|---|
+| `/health` | GET | API and model health status |
+| `/model-info` | GET | Loaded model information |
+| `/predict` | POST | Generate house price predictions |
+| `/metrics` | GET | Expose Prometheus metrics |
+| `/docs` | GET | Interactive API documentation |
 
-The deployment bundle is mounted as read-only in Docker Compose. Therefore, alias changes must be performed in a writable MLflow environment before regenerating the deployment bundle.
-
-After updating the bundle, restart the API service:
+### Run the API locally
 
 ```bash
-docker compose up -d --force-recreate house-price-api
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Verify the active model using:
+API documentation:
+
+http://localhost:8000/docs
+
+### Prediction example
+
+The API expects a complete feature payload matching the model's input schema.
+
+An example payload is available in:
 
 ```text
-GET /health
+payload.json
 ```
 
-The rollback workflow was tested by switching the champion alias from version 3 to version 1 and restoring version 3. The deployed API successfully loaded the selected model versions.
+Example request:
 
-## API and Docker Deployment
+```bash
+curl -X POST "http://localhost:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d @payload.json
+```
 
-The application is served through FastAPI and deployed using Docker Compose.
+The API returns the predicted sale price and model metadata.
 
-Start the platform:
+Invalid input is rejected with an HTTP 422 response.
+
+## 10. Docker Deployment
+
+The project uses Docker Compose to run the API and monitoring infrastructure.
+
+### Services
+
+| Service | Purpose | Port |
+|---|---|---:|
+| House Price API | Prediction service | 8000 |
+| Prometheus | Metrics collection | 9090 |
+| Grafana | Monitoring dashboard | 3000 |
+| cAdvisor | Container and cgroup metrics | 8081 |
+
+### Start the deployment
+
+Make sure Docker Desktop or Docker Engine with Docker Compose is running.
+
+From the project root:
 
 ```bash
 docker compose up -d --build
 ```
 
-Check service status:
+### Check service status
 
 ```bash
 docker compose ps
 ```
 
-The Compose stack contains four services:
+### View service logs
 
-| Service | Purpose | Port |
-|---|---|---:|
-| house-price-api | Prediction API | 8000 |
-| Prometheus | Metrics collection | 9090 |
-| Grafana | Monitoring dashboards | 3000 |
-| cAdvisor | Container resource metrics | 8081 |
-
-### API endpoints
-
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/health` | GET | Application health and loaded model information |
-| `/model-info` | GET | Model registry and version information |
-| `/predict` | POST | Generate a house price prediction |
-| `/metrics` | GET | Expose Prometheus metrics |
-
-Interactive API documentation:
-
-```text
-http://localhost:8000/docs
+```bash
+docker compose logs -f
 ```
 
-### Example prediction request
+### Stop the deployment
 
-The `/predict` endpoint accepts a feature payload using the application's expected input schema.
-
-Example:
-
-```json
-{
-  "features": {
-    "MSSubClass": 60,
-    "MSZoning": "RL"
-  }
-}
+```bash
+docker compose down
 ```
 
-This is a shortened illustration only. A valid prediction request must include the complete set of required model features.
+The deployment bundle is included in the repository so the API can load the packaged MLflow champion model without requiring a new training run.
 
-### Deployment Bundle
+The Docker configuration uses the deployment-specific MLflow database and model artifacts.
 
-The repository includes a deployment bundle containing:
+## 11. Deployment Smoke Test
 
-- An MLflow tracking and model registry database.
-- Model artifacts for registered versions 1, 2, and 3.
-- The `champion` alias pointing to model version 3.
+A smoke test is provided to verify the deployed API.
 
-The bundle is stored under `deployment/` and is included in version control to support reproducible deployment from a fresh repository clone.
-
-The Docker Compose API service mounts the deployment database and model artifacts as read-only volumes:
-
-```yaml
-volumes:
-  - ./deployment/mlflow.docker.db:/app/mlflow.docker.db:ro
-  - ./deployment/mlruns:/app/mlruns:ro
-  - ./logs:/app/logs
-```
-
-This allows the API to load the registered champion model without requiring the original local MLflow database or the complete local `mlruns/` directory.
-
-**Important:** The deployment registry is mounted read-only. To change the deployed champion alias, update the registry in a writable environment, regenerate the deployment bundle, and redeploy the services.
-
-## Smoke Testing
-
-Run the API smoke test:
+Run:
 
 ```bash
 python scripts/smoke_test.py
 ```
 
-The test suite verifies:
+The test covers:
 
 1. API health and model availability.
 2. MLflow model registry information.
-3. Successful prediction with valid input.
-4. Rejection of invalid input with HTTP 422.
+3. Valid prediction requests.
+4. Invalid input rejection with HTTP 422.
 5. Prometheus metrics endpoint availability.
 
-Expected result:
+### Verified result
 
 ```text
+HOUSE PRICE API - SMOKE TEST
+
+[PASS] API health and model availability
+[PASS] MLflow model registry information
+[PASS] Valid prediction request
+[PASS] Invalid input rejected with HTTP 422
+[PASS] Prometheus metrics endpoint
+
+SMOKE TEST SUMMARY
+
 Passed: 5
 Failed: 0
-Total : 5
-
-RESULT: ALL TESTS PASSED
 ```
 
-## Logging and Monitoring
+The verified deployment loaded `HousePricePredictor` version 3 and returned a valid prediction.
 
-### Structured request logging
+## 12. Logging and Monitoring
 
-The API records request information in JSON Lines format.
+The API exposes Prometheus metrics for monitoring application behavior.
 
-Request logs:
+### Application metrics
+
+The monitoring implementation includes:
+
+- `api_requests_total`: Total API requests.
+- `model_predictions_total`: Prediction outcomes.
+- API request latency histogram.
+
+The API also records request and prediction logs.
 
 ```text
-logs/requests.jsonl
+logs/
+├── requests.jsonl
+└── predictions.jsonl
 ```
 
-Prediction logs:
-
-```text
-logs/predictions.jsonl
-```
-
-Request records include:
-
-- Timestamp
-- Request ID
-- HTTP method
-- Request path
-- HTTP status code
-- Request duration in milliseconds
+These logs use JSON Lines format to support structured inspection and further analysis.
 
 ### Prometheus
 
-Prometheus collects API metrics, including:
+Prometheus collects metrics from the API and cAdvisor.
 
-- Total API requests
-- Model prediction counts
-- Request latency
-- Successful and unsuccessful requests
-
-Prometheus interface:
+Prometheus configuration:
 
 ```text
-http://localhost:9090
+monitoring/prometheus.yml
 ```
+
+Access the Prometheus interface:
+
+http://localhost:9090
+
+The API and cAdvisor targets were verified as healthy.
 
 ### Grafana
 
-Grafana provides an operational dashboard with eight monitoring panels:
-
-1. Total API Requests
-2. Prediction Count
-3. API Request Rate
-4. API Latency (p95)
-5. Prediction Success vs Error
-6. Model Prediction Activity
-7. Docker Aggregate Memory Usage
-8. Docker Aggregate CPU Usage
-
-Grafana interface:
+Grafana provides a dashboard named:
 
 ```text
-http://localhost:3000
+House Price MLOps Monitoring
 ```
 
-The dashboard is provisioned from the repository's monitoring configuration.
+Access Grafana:
 
-### cAdvisor environment limitation
+http://localhost:3000
 
-In the Docker Desktop/WSL2 environment used during development, cAdvisor exposes aggregate Docker cgroup resource metrics rather than reliable per-container resource metrics.
+The provisioned dashboard contains eight panels:
 
-The dashboard therefore displays aggregate Docker CPU and memory usage. This limitation is documented rather than presenting aggregate measurements as individual container measurements.
+1. Total API Requests.
+2. Prediction Count.
+3. API Request Rate.
+4. API Latency (p95).
+5. Prediction Success vs Error.
+6. Model Prediction Activity.
+7. Docker Aggregate CPU Usage.
+8. Docker Aggregate Memory Usage.
 
-## Data Drift Analysis
+### cAdvisor monitoring limitation
 
-Run the drift report:
+The project uses cAdvisor to collect container and cgroup metrics.
+
+In the tested Docker Desktop/WSL2 environment, the available CPU and memory metrics represent aggregate Docker cgroup resource usage rather than reliable resource consumption for each individual application container.
+
+Therefore, the dashboard labels these panels as **Docker Aggregate CPU Usage** and **Docker Aggregate Memory Usage**.
+
+This limitation is documented rather than presenting aggregate metrics as per-container measurements.
+
+## 13. Data Drift Analysis
+
+The project includes a drift analysis pipeline to evaluate changes in feature distributions.
+
+Run:
 
 ```bash
 python scripts/drift_report.py
 ```
 
-The script compares a reference dataset with normal and simulated drift scenarios.
+The analysis compares a reference dataset against two evaluation scenarios:
 
-It evaluates seven features:
+- Normal scenario.
+- Simulated drift scenario.
 
-**Numerical features**
-- `OverallQual`
-- `GrLivArea`
-- `TotalBsmtSF`
-- `GarageArea`
-- `YearBuilt`
+### Features analyzed
 
-**Categorical features**
-- `Neighborhood`
-- `HouseStyle`
-
-### Statistical methods
-
-| Method | Purpose |
+| Feature | Type |
 |---|---|
-| Population Stability Index (PSI) | Measures feature distribution changes |
-| Kolmogorov-Smirnov test | Tests numerical distribution differences |
-| Chi-square test | Tests categorical distribution differences |
-| Bonferroni correction | Adjusts p-values for multiple statistical tests |
+| OverallQual | Numerical |
+| GrLivArea | Numerical |
+| TotalBsmtSF | Numerical |
+| GarageArea | Numerical |
+| YearBuilt | Numerical |
+| Neighborhood | Categorical |
+| HouseStyle | Categorical |
 
-### PSI interpretation
+### Detection methods
+
+**Population Stability Index (PSI)** is used to measure distribution changes.
 
 | PSI | Interpretation |
 |---|---|
-| Below 0.10 | Low drift |
-| 0.10–0.20 | Moderate drift |
-| 0.20 or above | High drift |
+| PSI < 0.10 | Low |
+| 0.10 <= PSI < 0.20 | Moderate |
+| PSI >= 0.20 | High |
+
+Statistical tests are also applied:
+
+- Kolmogorov-Smirnov test for numerical features.
+- Chi-square test for categorical features.
+
+P-values are adjusted using the Bonferroni correction to account for multiple statistical tests.
+
+The significance level is set to 0.05.
+
+### Drift detection results
+
+The analysis produced the following summary:
+
+| Metric | Normal Scenario | Simulated Drift |
+|---|---:|---:|
+| Features analyzed | 7 | 7 |
+| High PSI features | 0 | 5 |
+| Statistically significant tests | 0 | 6 |
+
+### Feature-level PSI comparison
+
+| Feature | Normal PSI | Drift PSI | Drift Status |
+|---|---:|---:|---|
+| OverallQual | 0.019880 | 0.680414 | High |
+| GrLivArea | 0.021966 | 0.545169 | High |
+| TotalBsmtSF | 0.026242 | 0.026242 | Low |
+| GarageArea | 0.028626 | 0.303977 | High |
+| YearBuilt | 0.042718 | 0.705342 | High |
+| Neighborhood | 0.056120 | 0.939024 | High |
+| HouseStyle | 0.009379 | 0.192181 | Moderate |
+
+The normal scenario produced no high PSI features and no statistically significant tests.
+
+In the simulated drift scenario, five features showed high PSI values and six features showed statistically significant distribution changes after Bonferroni correction.
+
+`TotalBsmtSF` remained stable in both scenarios, demonstrating that the analysis does not automatically classify every feature as drifted.
 
 ### Generated reports
+
+The analysis generates:
 
 ```text
 reports/
@@ -439,40 +571,60 @@ reports/
 └── drift_summary.json
 ```
 
-**Important:** The drift scenario is deliberately simulated to test the detection workflow. It does not represent observed production drift.
+**Important:** The drift scenario is simulated for testing the detection pipeline. It does not represent observed production drift or real-world changes in incoming production traffic.
 
-## Current Model Results
+## 14. Final Deployment Configuration
 
-The current registered champion is:
+The final verified deployment uses:
 
-| Property | Value |
+| Component | Configuration |
 |---|---|
-| Model | HousePricePredictor |
-| Champion version | 3 |
-| Algorithm | HistGradientBoosting |
-| Target transformation | log1p |
-| Validation MAE | 15,301.49 |
-| Validation RMSE | 26,254.11 |
-| Validation R² | 0.9101 |
+| Registered model | HousePricePredictor |
+| Champion version | v3 |
+| Model algorithm | HistGradientBoosting |
+| Target transformation | Logarithmic transformation |
+| MAE | 15,301.49 |
+| RMSE | 26,254.11 |
+| R² | 0.9101 |
 | Quality gate | Passed |
+| API framework | FastAPI |
+| Container orchestration | Docker Compose |
+| Monitoring | Prometheus and Grafana |
+| Infrastructure metrics | cAdvisor |
 
-## Project Limitations
+The model is loaded through the MLflow champion alias:
 
-- Model evaluation is based on a validation split; the Kaggle test dataset has no target labels.
-- Drift detection currently uses a simulated drift scenario rather than a continuous production data stream.
-- cAdvisor resource monitoring is aggregate in the current Docker Desktop/WSL2 environment.
-- The project demonstrates a local Docker-based deployment rather than a cloud-hosted production service.
+```text
+models:/HousePricePredictor@champion
+```
 
-## Future Improvements
+## 15. Limitations
 
-- Automated scheduled retraining.
-- Protected administrative model-management endpoints.
-- Production data drift monitoring and alerting.
-- Cloud deployment and centralized artifact storage.
-- Automated integration testing in CI/CD.
+The following limitations apply to this implementation:
 
-## Author
+1. **Validation scope:** Model evaluation uses a local validation split. It does not represent performance on the hidden Kaggle competition test labels.
+2. **Simulated drift:** Drift detection is evaluated using controlled synthetic distribution changes, not actual production traffic.
+3. **Infrastructure monitoring:** cAdvisor metrics in Docker Desktop/WSL2 are aggregate Docker cgroup measurements, not reliable per-container measurements.
+4. **Deployment environment:** The project demonstrates local containerized deployment. It has not been deployed to a cloud production environment.
+5. **Model retraining:** Automated production retraining and continuous deployment are outside the current implementation scope.
+
+## 16. Future Improvements
+
+Potential improvements include:
+
+- Deploying the application to a cloud environment.
+- Implementing automated model retraining workflows.
+- Integrating CI/CD for automated testing and deployment.
+- Adding production data collection and continuous drift monitoring.
+- Improving infrastructure observability with more granular resource metrics.
+- Implementing automated model performance evaluation using production feedback.
+
+## 17. Author
 
 **Akbar Dwi Kurniawan**
 
-GitHub: [14kadk](https://github.com/14kadk)
+GitHub: https://github.com/14kadk
+
+---
+
+This project was developed as an end-to-end MLOps portfolio implementation, demonstrating practical machine learning engineering workflows from data preparation and model development to deployment, monitoring, and drift analysis.
