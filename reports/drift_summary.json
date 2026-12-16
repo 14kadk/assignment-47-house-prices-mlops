@@ -1,0 +1,19 @@
+{
+    "dataset": "train.csv",
+    "random_state": 42,
+    "reference_rows": 1021,
+    "normal_rows": 439,
+    "drift_rows": 439,
+    "features_analyzed": 7,
+    "psi_thresholds": {
+        "low": 0.1,
+        "moderate": 0.2
+    },
+    "significance_level": 0.05,
+    "multiple_testing_correction": "Bonferroni",
+    "normal_high_psi": 0,
+    "drift_high_psi": 5,
+    "normal_significant_tests": 0,
+    "drift_significant_tests": 6,
+    "note": "Drift scenario is simulated for testing. It does not represent observed production drift."
+}

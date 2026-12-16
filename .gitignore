@@ -1,12 +1,12 @@
-
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
@@ -16,17 +16,28 @@ env/
 .env.*
 !.env.example
 
-# Dataset and runtime artifacts
+# Dataset
 data/*
 !data/.gitkeep
+
+# Local models
 models/*
 !models/.gitkeep
+
+# Logs
 logs/*
 !logs/.gitkeep
+*.log
+*.jsonl
 
-# MLflow
+# MLflow artifacts and tracking data
 mlruns/
 mlartifacts/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
 
 # IDE and OS
 .idea/
@@ -34,3 +45,16 @@ mlartifacts/
 .antigravity/
 .DS_Store
 Thumbs.db
+
+# Temporary and backup files
+*.bak
+*.tmp
+*.temp
+
+# Deployment bundle - intentionally tracked
+!deployment/mlflow.docker.db
+!deployment/mlruns/
+!deployment/mlruns/**
+
+# Intermediate model copies - not required
+deployment_models/

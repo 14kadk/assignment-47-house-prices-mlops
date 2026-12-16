@@ -1,0 +1,95 @@
+artifact_path: file:///C:/Users/akbar/Downloads/assignment-47-house-prices-mlops/mlruns/1/models/m-f4703d7c609543a6b3deb60eb34b59d7/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.11.9
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - preprocessing.HouseDataImputer
+    - numpy.dtype
+    - sklearn.tree._tree.Tree
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+is_signature_from_type_hint: false
+mlflow_version: 3.18.1
+model_id: m-f4703d7c609543a6b3deb60eb34b59d7
+model_size_bytes: 3220096
+model_uuid: m-f4703d7c609543a6b3deb60eb34b59d7
+prompts: null
+run_id: 96465918a9094ced800150a14f4abc11
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "MSSubClass", "required": true}, {"type": "string",
+    "name": "MSZoning", "required": true}, {"type": "double", "name": "LotFrontage",
+    "required": true}, {"type": "double", "name": "LotArea", "required": true}, {"type":
+    "string", "name": "Street", "required": true}, {"type": "string", "name": "Alley",
+    "required": false}, {"type": "string", "name": "LotShape", "required": true},
+    {"type": "string", "name": "LandContour", "required": true}, {"type": "string",
+    "name": "Utilities", "required": true}, {"type": "string", "name": "LotConfig",
+    "required": true}, {"type": "string", "name": "LandSlope", "required": true},
+    {"type": "string", "name": "Neighborhood", "required": true}, {"type": "string",
+    "name": "Condition1", "required": true}, {"type": "string", "name": "Condition2",
+    "required": true}, {"type": "string", "name": "BldgType", "required": true}, {"type":
+    "string", "name": "HouseStyle", "required": true}, {"type": "double", "name":
+    "OverallQual", "required": true}, {"type": "double", "name": "OverallCond", "required":
+    true}, {"type": "double", "name": "YearBuilt", "required": true}, {"type": "double",
+    "name": "YearRemodAdd", "required": true}, {"type": "string", "name": "RoofStyle",
+    "required": true}, {"type": "string", "name": "RoofMatl", "required": true}, {"type":
+    "string", "name": "Exterior1st", "required": true}, {"type": "string", "name":
+    "Exterior2nd", "required": true}, {"type": "string", "name": "MasVnrType", "required":
+    false}, {"type": "double", "name": "MasVnrArea", "required": true}, {"type": "string",
+    "name": "ExterQual", "required": true}, {"type": "string", "name": "ExterCond",
+    "required": true}, {"type": "string", "name": "Foundation", "required": true},
+    {"type": "string", "name": "BsmtQual", "required": true}, {"type": "string", "name":
+    "BsmtCond", "required": true}, {"type": "string", "name": "BsmtExposure", "required":
+    true}, {"type": "string", "name": "BsmtFinType1", "required": true}, {"type":
+    "double", "name": "BsmtFinSF1", "required": true}, {"type": "string", "name":
+    "BsmtFinType2", "required": true}, {"type": "double", "name": "BsmtFinSF2", "required":
+    true}, {"type": "double", "name": "BsmtUnfSF", "required": true}, {"type": "double",
+    "name": "TotalBsmtSF", "required": true}, {"type": "string", "name": "Heating",
+    "required": true}, {"type": "string", "name": "HeatingQC", "required": true},
+    {"type": "string", "name": "CentralAir", "required": true}, {"type": "string",
+    "name": "Electrical", "required": true}, {"type": "double", "name": "1stFlrSF",
+    "required": true}, {"type": "double", "name": "2ndFlrSF", "required": true}, {"type":
+    "double", "name": "LowQualFinSF", "required": true}, {"type": "double", "name":
+    "GrLivArea", "required": true}, {"type": "double", "name": "BsmtFullBath", "required":
+    true}, {"type": "double", "name": "BsmtHalfBath", "required": true}, {"type":
+    "double", "name": "FullBath", "required": true}, {"type": "double", "name": "HalfBath",
+    "required": true}, {"type": "double", "name": "BedroomAbvGr", "required": true},
+    {"type": "double", "name": "KitchenAbvGr", "required": true}, {"type": "string",
+    "name": "KitchenQual", "required": true}, {"type": "double", "name": "TotRmsAbvGrd",
+    "required": true}, {"type": "string", "name": "Functional", "required": true},
+    {"type": "double", "name": "Fireplaces", "required": true}, {"type": "string",
+    "name": "FireplaceQu", "required": false}, {"type": "string", "name": "GarageType",
+    "required": true}, {"type": "double", "name": "GarageYrBlt", "required": true},
+    {"type": "string", "name": "GarageFinish", "required": true}, {"type": "double",
+    "name": "GarageCars", "required": true}, {"type": "double", "name": "GarageArea",
+    "required": true}, {"type": "string", "name": "GarageQual", "required": true},
+    {"type": "string", "name": "GarageCond", "required": true}, {"type": "string",
+    "name": "PavedDrive", "required": true}, {"type": "double", "name": "WoodDeckSF",
+    "required": true}, {"type": "double", "name": "OpenPorchSF", "required": true},
+    {"type": "double", "name": "EnclosedPorch", "required": true}, {"type": "double",
+    "name": "3SsnPorch", "required": true}, {"type": "double", "name": "ScreenPorch",
+    "required": true}, {"type": "double", "name": "PoolArea", "required": true}, {"type":
+    "any", "name": "PoolQC", "required": false}, {"type": "string", "name": "Fence",
+    "required": false}, {"type": "any", "name": "MiscFeature", "required": false},
+    {"type": "double", "name": "MiscVal", "required": true}, {"type": "double", "name":
+    "MoSold", "required": true}, {"type": "double", "name": "YrSold", "required":
+    true}, {"type": "string", "name": "SaleType", "required": true}, {"type": "string",
+    "name": "SaleCondition", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-15 17:39:45.837419'

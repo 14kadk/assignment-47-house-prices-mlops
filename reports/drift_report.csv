@@ -1,0 +1,15 @@
+feature,feature_type,psi,psi_status,statistical_test,p_value,scenario,p_value_adjusted,statistically_significant
+OverallQual,numeric,0.01988,Low,KS test,0.7390340483129795,normal,1.0,False
+OverallQual,numeric,0.680414,High,KS test,7.739969523082353e-24,drift,5.417978666157647e-23,True
+GrLivArea,numeric,0.021966,Low,KS test,0.9902527038893845,normal,1.0,False
+GrLivArea,numeric,0.545169,High,KS test,1.601353821492308e-23,drift,1.1209476750446154e-22,True
+TotalBsmtSF,numeric,0.026242,Low,KS test,0.2600913563101021,normal,1.0,False
+TotalBsmtSF,numeric,0.026242,Low,KS test,0.2600913563101021,drift,1.0,False
+GarageArea,numeric,0.028626,Low,KS test,0.4529249308024941,normal,1.0,False
+GarageArea,numeric,0.303977,High,KS test,4.953666539765714e-17,drift,3.467566577836e-16,True
+YearBuilt,numeric,0.042718,Low,KS test,0.7565056381883655,normal,1.0,False
+YearBuilt,numeric,0.705342,High,KS test,4.7365011637923004e-23,drift,3.31555081465461e-22,True
+Neighborhood,categorical,0.05612,Low,Chi-square test,0.8076480701132478,normal,1.0,False
+Neighborhood,categorical,0.939024,High,Chi-square test,2.2472769540756363e-46,drift,1.5730938678529454e-45,True
+HouseStyle,categorical,0.009379,Low,Chi-square test,0.8876518275337555,normal,1.0,False
+HouseStyle,categorical,0.192181,Moderate,Chi-square test,1.731523741186663e-09,drift,1.212066618830664e-08,True

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "House Price Monitoring"
+    orgId: 1
+    folder: "House Price MLOps"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
