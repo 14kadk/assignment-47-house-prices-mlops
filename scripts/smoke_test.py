@@ -6,11 +6,10 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-import pandas as pd
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT_DIR / "data" / "train.csv"
+PAYLOAD_PATH = ROOT_DIR / "payload.json"
 
 BASE_URL = os.getenv(
     "API_BASE_URL",
@@ -67,33 +66,23 @@ def request_api(path, method="GET", payload=None):
 
 
 def load_sample_payload():
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(DATA_PATH)
+    if not PAYLOAD_PATH.exists():
+        raise FileNotFoundError(PAYLOAD_PATH)
 
-    data = pd.read_csv(DATA_PATH, nrows=1)
+    with PAYLOAD_PATH.open("r", encoding="utf-8") as file:
+        payload = json.load(file)
 
-    data = data.drop(
-        columns=["Id", "SalePrice"],
-        errors="ignore",
-    )
+    if not isinstance(payload, dict):
+        raise ValueError("Payload must be a JSON object.")
 
-    if data.empty:
-        raise ValueError("No sample data available.")
+    features = payload.get("features")
 
-    sample = data.iloc[0].to_dict()
+    if not isinstance(features, dict) or not features:
+        raise ValueError(
+            "Payload must contain a non-empty features object."
+        )
 
-    features = {}
-
-    for name, value in sample.items():
-        if pd.isna(value):
-            features[name] = None
-        elif hasattr(value, "item"):
-            features[name] = value.item()
-        else:
-            features[name] = value
-
-    return {"features": features}
-
+    return payload
 
 def main():
     global passed, failed
