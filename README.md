@@ -619,7 +619,93 @@ Potential improvements include:
 - Improving infrastructure observability with more granular resource metrics.
 - Implementing automated model performance evaluation using production feedback.
 
-## 17. Author
+## 17. Project Evidence
+
+The following screenshots document the implementation and validation of this House Prices MLOps project.
+
+### 1. Data Preparation and Model Development
+
+**Data preprocessing**
+
+![Data Preparation](docs/screenshots/01-data-preparation.png)
+
+**Model comparison**
+
+![Model Comparison](docs/screenshots/02-model-comparison.png)
+
+**Quality gate rejection**
+
+![Quality Gate Rejected](docs/screenshots/03-quality-gate-rejected.png)
+
+### 2. MLflow Experiment Tracking and Model Registry
+
+**Experiment tracking**
+
+![MLflow Experiment](docs/screenshots/04-mlflow-experiment.png)
+
+**Model registry and champion alias**
+
+![Model Registry](docs/screenshots/05-model-registry-champion-alias.png)
+
+### 3. Model Promotion and Rollback
+
+**Model promotion**
+
+![Model Promotion](docs/screenshots/06-model-promotion.png)
+
+**Model rollback**
+
+![Model Rollback](docs/screenshots/07-model-rollback.png)
+
+### 4. API Deployment and Docker
+
+**API health**
+
+![API Health](docs/screenshots/08a-api-health.png)
+
+**API model information**
+
+![API Model Info](docs/screenshots/08b-api-model-info.png)
+
+**Docker Compose services**
+
+![Docker Compose](docs/screenshots/09a-docker-compose.png)
+
+**Smoke test**
+
+![Smoke Test](docs/screenshots/09b-smoke-test.png)
+
+### 5. Logging and Monitoring
+
+**Structured JSON logs**
+
+![JSON Logs](docs/screenshots/10-json-logs.png)
+
+**Prometheus targets**
+
+![Prometheus Targets](docs/screenshots/11-prometheus-targets.png)
+
+**Grafana dashboard**
+
+![Grafana Overview](docs/screenshots/12-grafana-overview.png)
+
+### 6. Data Drift Detection
+
+**Normal data scenario**
+
+![Normal Drift Report](docs/screenshots/13-drift-normal.png)
+
+**Simulated drift scenario**
+
+![Drift Detected](docs/screenshots/14-drift-detected.png)
+
+The drift scenario uses simulated shifted data to demonstrate how the monitoring process identifies feature distribution changes. It does not represent confirmed production drift.
+
+### 7. GitHub Repository
+
+![GitHub Repository](docs/screenshots/15-github-overview.png)
+
+## 18. Author
 
 **Akbar Dwi Kurniawan**
 
