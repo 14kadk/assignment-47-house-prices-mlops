@@ -139,6 +139,80 @@ The `deployment/` directory contains the MLflow database and model artifacts req
 
 The `reports/` directory contains model evaluation, tuning, prediction, and drift analysis results.
 
+### System Architecture
+
+The following diagram illustrates the end-to-end architecture of the House Prices MLOps platform.
+
+```text
+                         HOUSE PRICES MLOPS SYSTEM
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────┐
+│                    TRAINING ENVIRONMENT                       │
+│                                                              │
+│  Kaggle Dataset                                               │
+│       │                                                      │
+│       ▼                                                      │
+│  Data Validation & Preprocessing                              │
+│       │                                                      │
+│       ▼                                                      │
+│  Model Training & Evaluation                                  │
+│       │                                                      │
+│       ▼                                                      │
+│  Quality Gate (MAE / RMSE / R²)                               │
+│       │                                                      │
+│       ▼                                                      │
+│  MLflow Tracking & Model Registry                             │
+│       │                                                      │
+│       ▼                                                      │
+│  Model Promotion / Rollback                                   │
+└──────────────────────────┬───────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────┐
+│                    DEPLOYMENT ENVIRONMENT                     │
+│                                                              │
+│  Deployment Bundle                                            │
+│  ├── MLflow SQLite Database                                  │
+│  └── Model Artifacts                                          │
+│       │                                                      │
+│       ▼                                                      │
+│  FastAPI Prediction Service (Port 8000)                       │
+│  ├── /health                                                  │
+│  ├── /model-info                                              │
+│  ├── /predict                                                 │
+│  └── /metrics                                                 │
+└──────────────────────────┬───────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────┐
+│                   MONITORING ENVIRONMENT                      │
+│                                                              │
+│  FastAPI Metrics ──────────────┐                              │
+│                                ▼                              │
+│  cAdvisor ───────────────► Prometheus (Port 9090)             │
+│                                │                              │
+│                                ▼                              │
+│                       Grafana Dashboard                       │
+│                         (Port 3000)                            │
+└──────────────────────────────────────────────────────────────┘
+```
+
+#### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Data Pipeline | Validates, preprocesses, and prepares house price data. |
+| Training Pipeline | Trains models and evaluates them against quality gates. |
+| MLflow | Tracks experiments and manages registered model versions. |
+| Deployment Bundle | Packages the MLflow database and model artifacts for serving. |
+| FastAPI | Serves predictions and exposes health and metrics endpoints. |
+| Prometheus | Collects API and infrastructure metrics. |
+| cAdvisor | Collects Docker container and cgroup metrics. |
+| Grafana | Visualizes application and infrastructure monitoring data. |
+
+**Deployment note:** MLflow tracking and model registration are performed in the training environment. The Docker deployment uses a packaged MLflow database and model artifacts mounted into the API container. MLflow is not deployed as a separate Docker Compose service.
+
 ## 5. Environment Setup
 
 ### Clone the repository
@@ -225,6 +299,24 @@ A model must satisfy all of the following conditions before it can be promoted:
 | R² | >= 0.89 |
 
 Models that fail the quality gate are not eligible for registration as production candidates.
+
+### Quality Gate Rationale
+
+The quality gate ensures that only models meeting the required prediction performance are eligible for registration and deployment.
+
+The thresholds are defined as follows:
+
+| Metric | Threshold | Rationale |
+|---|---:|---|
+| MAE | ≤ 17,000 | Limits the average absolute prediction error to approximately $17,000. |
+| RMSE | ≤ 30,000 | Penalizes large prediction errors more heavily and helps control extreme deviations. |
+| R² | ≥ 0.89 | Requires the model to explain at least 89% of the variance in the validation target. |
+
+All three conditions must be satisfied for a model to pass the quality gate.
+
+A model that fails any threshold is rejected from the registration and promotion process. This prevents models with insufficient validation performance from becoming production candidates.
+
+These thresholds are project-specific acceptance criteria based on validation performance, not universal industry standards.
 
 ### Selected model comparison
 
@@ -619,6 +711,10 @@ Potential improvements include:
 - Improving infrastructure observability with more granular resource metrics.
 - Implementing automated model performance evaluation using production feedback.
 
+### Production Considerations
+
+If this system were deployed in a real production environment, I would strengthen its security by implementing authentication and role-based access control for administrative endpoints, enforcing HTTPS, and securely managing secrets. I would also integrate Alertmanager with Prometheus to send notifications when API errors, latency, resource usage, or data drift exceed defined thresholds. Model retraining would be scheduled based on data availability and monitoring results, with every new dataset version tracked to ensure reproducibility. Additionally, I would introduce data versioning, automated model validation, and a controlled deployment strategy with rollback capabilities to minimize production risks. Finally, I would improve monitoring by tracking prediction quality against actual outcomes once ground-truth data becomes available.
+
 ## 17. Project Evidence
 
 The following screenshots document the implementation and validation of this House Prices MLOps project.
@@ -632,6 +728,10 @@ The following screenshots document the implementation and validation of this Hou
 **Model comparison**
 
 ![Model Comparison](docs/screenshots/02-model-comparison.png)
+
+**Quality Gate Passed**
+
+![Quality Gate Passed](docs/screenshots/02b-quality-gate-passed.png)
 
 **Quality gate rejection**
 
